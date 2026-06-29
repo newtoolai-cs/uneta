@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TikTok Creator Pilot</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, sans-serif;
+      background: #010101;
+      min-height: 100vh;
+      color: #2ecc71;
+    }
+
+    #overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 10;
+    }
+
+    #panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      max-width: 420px;
+      background: #111;
+      border-left: 1px solid #222;
+      z-index: 20;
+      transform: translateX(100%);
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+      padding: env(safe-area-inset-top, 28px) 22px env(safe-area-inset-bottom, 28px);
+      padding-top: max(env(safe-area-inset-top), 28px);
+      padding-bottom: max(env(safe-area-inset-bottom), 20px);
+      gap: 18px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    #panel.open {
+      transform: translateX(0);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tiktok-logo {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.3px;
+    }
+
+    .tiktok-logo .dot-red  { color: #EE1D52; }
+    .tiktok-logo .dot-cyan { color: #69C9D0; }
+
+    .close-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 20px;
+      color: #666;
+      padding: 4px;
+      border-radius: 4px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      transition: color 0.2s;
+    }
+
+    .close-btn:hover { color: #fff; }
+
+    .divider {
+      height: 1px;
+      background: #222;
+    }
+
+    .icon-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #EE1D52, #69C9D0);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      font-size: 30px;
+      color: #fff;
+    }
+
+    .panel-body {
+      text-align: center;
+    }
+
+    .panel-body h2 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    .panel-body p {
+      font-size: 13px;
+      color: #aaa;
+      line-height: 1.6;
+    }
+
+    .panel-body a {
+      color: #69C9D0;
+      text-decoration: none;
+    }
+
+    .info-box {
+      background: #1a1a1a;
+      border: 1px solid #2a2a2a;
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+
+    .info-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 10px;
+    }
+
+    .info-title i { font-size: 17px; color: #69C9D0; }
+
+    .info-box ul {
+      padding-left: 16px;
+      font-size: 13px;
+      color: #aaa;
+      line-height: 1.9;
+    }
+
+    .eligible-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(105, 201, 208, 0.1);
+      border: 1px solid rgba(105, 201, 208, 0.3);
+      color: #69C9D0;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 8px;
+    }
+
+    .eligible-badge i { font-size: 18px; }
+
+    .guidelines {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: #aaa;
+    }
+
+    .guidelines i { color: #EE1D52; font-size: 16px; flex-shrink: 0; }
+
+    .terms {
+      font-size: 11px;
+      color: #555;
+      line-height: 1.6;
+    }
+
+    .terms a { color: #69C9D0; text-decoration: none; }
+    .terms a:hover { text-decoration: underline; }
+
+    .cta-btn {
+      width: 100%;
+      padding: 13px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      background: #EE1D52;
+      color: #fff;
+      letter-spacing: 0.3px;
+      transition: background 0.2s;
+    }
+
+    .cta-btn:hover { background: #d4183e; }
+  </style>
+</head>
+<body>
+
+  <div id="overlay" onclick="hidePanel()"></div>
+
+  <div id="panel">
+    <div class="panel-header">
+      <div class="tiktok-logo">
+        <span class="dot-cyan">Tik</span><span class="dot-red">Tok</span>
+      </div>
+      <button class="close-btn" onclick="hidePanel()" aria-label="Cerrar">
+        <i class="ti ti-x"></i>
+      </button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="icon-circle">
+      <i class="ti ti-check"></i>
+    </div>
+
+    <div class="panel-body">
+      <h2>Únete al Programa Piloto para Creadores</h2>
+      <p>Este programa permite a creadores prometedores unirse a TikTok Shop antes de alcanzar los 5.000 seguidores estándar.</p>
+    </div>
+
+    <div class="info-box">
+      <div class="info-title">
+        <i class="ti ti-video"></i>
+        Límites semanales
+      </div>
+      <ul>
+        <li>Hasta 5 videos comprables por semana</li>
+        <li>Hasta 3 transmisiones en VIVO comprables por semana</li>
+      </ul>
+    </div>
+
+    <div class="eligible-badge">
+      <i class="ti ti-circle-check"></i>
+      ¡Eres elegible para postularte!
+    </div>
+
+    <div class="guidelines">
+      <i class="ti ti-shield-check"></i>
+      <span>Cumple con nuestras Pautas de la Comunidad</span>
+    </div>
+
+    <p class="terms">Al continuar, aceptas los <a href="#">Términos de Uso del Creador de TikTok Shop</a> y reconoces que has revisado la <a href="#">Política de Privacidad del Creador de TikTok Shop</a>. La aprobación está sujeta a verificaciones.</p>
+
+    <button class="cta-btn">Postularme ahora</button>
+  </div>
+
+  <script>
+    function showPanel() {
+      document.getElementById('panel').classList.add('open');
+      document.getElementById('overlay').style.display = 'block';
+    }
+
+    function hidePanel() {
+      document.getElementById('panel').classList.remove('open');
+      document.getElementById('overlay').style.display = 'none';
+    }
+
+    setTimeout(showPanel, 2000);
+  </script>
+
+</body>
+</html>
